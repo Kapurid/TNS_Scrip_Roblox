@@ -44,6 +44,16 @@ TNS_Script/
 }
 ```
 
+## Cara Pakai di Solara / Executor
+
+Jalankan 1 baris ini di Solara:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Kapurid/TNS_Scrip_Roblox/main/loader.lua"))()
+```
+
+File `loader.lua` akan otomatis mengambil semua modul dari folder `hud/` dan `scripts/` di GitHub tanpa perlu menggabungkan file secara manual.
+
 ## Pemisahan HUD vs Script
 
 - **`hud/`** → Khusus tampilan, layout, animasi, navigasi, dan update data live ke layar.
