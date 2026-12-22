@@ -23,6 +23,7 @@ TNS_Script/
 │       └── settings.lua         # Settings
 └── scripts/                     # Semua fitur / script (terpisah dari HUD)
     ├── registry.lua             # Daftar script yang tampil di halaman "Scripts"
+    ├── fps_booster.lua          # Fitur FPS Booster & Visual Optimizer (Vesper-style queue + restore)
     ├── map_scanner.lua          # Fitur Map Scanner (non-blocking Workspace scan + dialog konfirmasi)
     └── tns_dump.lua             # Fitur Dump Map (Kapurid/TNS_DUMP saveinstance.luau + dialog progress)
 ```

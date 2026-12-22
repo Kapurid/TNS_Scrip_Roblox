@@ -32,6 +32,7 @@ local renderSettings = require(script.hud.pages.settings)
 
 -- Feature Scripts
 local MapScanner = require(script.scripts.map_scanner)
+local FPSBooster = require(script.scripts.fps_booster)
 local buildScriptRegistry = require(script.scripts.registry)
 
 local COLORS = Config.COLORS
@@ -39,6 +40,9 @@ local tween = Utils.tween
 
 -- Build HUD shell
 local shell = Shell.create(LocalPlayer)
+shell.screenGui.Destroying:Once(function()
+	FPSBooster.cleanup()
+end)
 local registeredScripts = buildScriptRegistry(shell.main)
 
 --========================================================
