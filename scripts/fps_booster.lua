@@ -513,6 +513,148 @@ function FPSBooster.countTracked(): number
 	return count
 end
 
+function FPSBooster.renderPage(contentScroll: ScrollingFrame, onRefresh: (() -> ())?)
+	FPSBooster.start()
+	local startY = Utils.addSectionHeader(
+		contentScroll,
+		"FPS Booster",
+		string.format("Queue time-budgeted (%d ms/frame) • Tracked: %d • Config: %s", S.WorkBudgetMs, FPSBooster.countTracked(), SETTINGS_FILE)
+	)
+
+	local list = create("Frame", {
+		Size = UDim2.new(1, -4, 0, 0),
+		Position = UDim2.fromOffset(0, startY),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, contentScroll) :: Frame
+	create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+
+	local order = 0
+	local function addHeader(text: string)
+		order += 1
+		create("TextLabel", {
+			LayoutOrder = order,
+			Size = UDim2.new(1, -8, 0, 20),
+			BackgroundTransparency = 1,
+			Text = text,
+			TextColor3 = COLORS.AccentCyan,
+			Font = Enum.Font.GothamBold,
+			TextSize = 10,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		}, list)
+	end
+
+	local function addToggles(items: { { string } })
+		for _, item in ipairs(items) do
+			order += 1
+			local key, title, desc = item[1], item[2], item[3]
+			Utils.makeToggleRow(list, order, title, desc, S[key] == true, function(v)
+				FPSBooster.setFeature(key, v)
+			end)
+		end
+	end
+
+	addHeader("PERFORMANCE BOOST")
+	addToggles(BOOST_LIST)
+	addHeader("VISUAL QUALITY")
+	addToggles(VISUAL_LIST)
+
+	-- Work Budget stepper row
+	order += 1
+	local bRow = makeGlassCard(list, UDim2.new(1, 0, 0, 56), nil, 10)
+	bRow.LayoutOrder = order
+	create("TextLabel", {
+		Size = UDim2.new(1, -160, 0, 20),
+		Position = UDim2.fromOffset(14, 9),
+		BackgroundTransparency = 1,
+		Text = "Work Budget (Queue)",
+		TextColor3 = COLORS.Text,
+		Font = Enum.Font.GothamBold,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, bRow)
+	create("TextLabel", {
+		Size = UDim2.new(1, -160, 0, 16),
+		Position = UDim2.fromOffset(14, 30),
+		BackgroundTransparency = 1,
+		Text = "Batas ms per frame saat memproses objek (1–10 ms)",
+		TextColor3 = COLORS.TextMuted,
+		Font = Enum.Font.Gotham,
+		TextSize = 10,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, bRow)
+
+	local bVal = create("TextLabel", {
+		Size = UDim2.fromOffset(48, 28),
+		Position = UDim2.new(1, -94, 0.5, -14),
+		BackgroundTransparency = 1,
+		Text = tostring(S.WorkBudgetMs) .. " ms",
+		TextColor3 = COLORS.AccentMint,
+		Font = Enum.Font.GothamBold,
+		TextSize = 12,
+	}, bRow) :: TextLabel
+
+	local function updateBudget(delta: number)
+		S.WorkBudgetMs = math.clamp(S.WorkBudgetMs + delta, 1, 10)
+		bVal.Text = tostring(S.WorkBudgetMs) .. " ms"
+		saveSettings()
+	end
+
+	local minusBtn = create("TextButton", {
+		Size = UDim2.fromOffset(26, 26),
+		Position = UDim2.new(1, -124, 0.5, -13),
+		BackgroundColor3 = COLORS.CardElevated,
+		Text = "-",
+		TextColor3 = COLORS.Text,
+		Font = Enum.Font.GothamBold,
+		TextSize = 14,
+	}, bRow) :: TextButton
+	addCorner(minusBtn, 6)
+	minusBtn.MouseButton1Click:Connect(function()
+		updateBudget(-1)
+	end)
+
+	local plusBtn = create("TextButton", {
+		Size = UDim2.fromOffset(26, 26),
+		Position = UDim2.new(1, -40, 0.5, -13),
+		BackgroundColor3 = COLORS.CardElevated,
+		Text = "+",
+		TextColor3 = COLORS.Text,
+		Font = Enum.Font.GothamBold,
+		TextSize = 14,
+	}, bRow) :: TextButton
+	addCorner(plusBtn, 6)
+	plusBtn.MouseButton1Click:Connect(function()
+		updateBudget(1)
+	end)
+
+	-- Action row
+	order += 1
+	local actRow = create("Frame", {
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 42),
+		BackgroundTransparency = 1,
+	}, list) :: Frame
+
+	local restoreBtn = create("TextButton", {
+		Size = UDim2.fromOffset(160, 34),
+		Position = UDim2.fromOffset(0, 4),
+		BackgroundColor3 = COLORS.AccentDanger,
+		BackgroundTransparency = 0.2,
+		Text = "RESTORE ALL",
+		TextColor3 = COLORS.Text,
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+	}, actRow) :: TextButton
+	addCorner(restoreBtn, 8)
+	restoreBtn.MouseButton1Click:Connect(function()
+		FPSBooster.restoreAll()
+		if onRefresh then
+			onRefresh()
+		end
+	end)
+end
+
 function FPSBooster.showPanel(main: Frame)
 	FPSBooster.start()
 	if main:FindFirstChild("FPSBoosterPanel") then

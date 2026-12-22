@@ -52,12 +52,19 @@ local function triggerSceneScan()
 	MapScanner.runSceneScan()
 end
 
+local navigateTo: (pageName: string) -> ()
+
 local pageRenderers: { [string]: () -> () } = {
 	["Dashboard"] = function()
 		renderDashboard(shell.contentScroll, triggerSceneScan)
 	end,
 	["Scripts"] = function()
 		renderScripts(shell.contentScroll, registeredScripts)
+	end,
+	["FPS Booster"] = function()
+		FPSBooster.renderPage(shell.contentScroll, function()
+			navigateTo("FPS Booster")
+		end)
 	end,
 	["Script Manager"] = function()
 		renderManager(shell.contentScroll, shell.liveLabel, triggerSceneScan)
@@ -95,7 +102,7 @@ local pageRenderers: { [string]: () -> () } = {
 	end,
 }
 
-local function navigateTo(pageName: string)
+navigateTo = function(pageName: string)
 	State.activePage = pageName
 	shell.clearContent()
 	shell.updateNavVisuals(pageName)
@@ -113,6 +120,7 @@ shell.buildSidebar({
 		items = {
 			{ name = "Dashboard", glyph = "▪" },
 			{ name = "Scripts", glyph = "▸" },
+			{ name = "FPS Booster", glyph = "⚡" },
 		},
 	},
 	{
